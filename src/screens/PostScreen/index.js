@@ -7,6 +7,7 @@ import {
 } from "../../theme/theme";
 import PassoAPasso from "../../components/passo_a_passo";
 import { useMenu } from "../../context/MenuContext";
+import { enviarEventoTelemetria } from "../../lib/clientTelemetry";
 
 import { useState, useEffect } from "react";
 import {
@@ -53,10 +54,16 @@ export default function PostScreen({ id, nome, descricao, passo_a_passo }) {
         }
     }, [id]);
 
+    useEffect(() => {
+        if (!id) return;
+        enviarEventoTelemetria("article_view", { id, title: nome });
+    }, [id, nome]);
+
     async function votar(tipo) {
         if (votoRegistrado || !id) return;
         setVotoRegistrado(tipo);
         localStorage.setItem(`n1_voto_manual_${id}`, tipo);
+        enviarEventoTelemetria("vote", { tipo });
 
         try {
             await fetch("/api/manuais/avaliar", {
@@ -84,6 +91,7 @@ export default function PostScreen({ id, nome, descricao, passo_a_passo }) {
         if (navigator.clipboard) {
             navigator.clipboard.writeText(texto.trim()).then(() => {
                 setCopiado(true);
+                enviarEventoTelemetria("copy_ticket", { id, title: nome });
                 setTimeout(() => setCopiado(false), 2500);
             });
         }

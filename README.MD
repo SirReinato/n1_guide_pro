@@ -17,6 +17,7 @@ O **N1 GuidePro** centraliza manuais práticos, fluxos de atendimento e procedim
 - **Avaliação de utilidade** — Votos 👍 / 👎 e contagem de visualizações por manual.
 - **Assistente IA (Gemini)** — Diagnostica o problema descrito, pede mais detalhes quando a descrição é vaga, sugere manuais existentes ou gera um passo a passo novo, que pode ser enviado para moderação.
 - **Painel de Moderação (`/admin`)** — Aprovar, editar ou recusar manuais gerados pela IA, além de dashboard com métricas (mais acessados, taxa de resolução, buscas sem manual correspondente).
+- **Telemetria no Telegram & Cartão de Contribuição** — Notificação consolidada por sessão (1 mensagem atualizada ao vivo via `editMessageText`, com fallback direto) e pop-up opcional para sugestões/recados.
 - **Fallback offline** — Se o Supabase estiver indisponível, os dados são lidos de `src/data/instalacao.json`.
 
 ---
@@ -140,6 +141,8 @@ n1_guide_pro/
     | `SUPABASE_SERVICE_ROLE_KEY` | Chave de serviço, usada **apenas no servidor** (escrita e admin) |
     | `GEMINI_API_KEY` | Chave da Gemini API para o Assistente IA |
     | `ADMIN_PASSWORD` | Senha do painel `/admin` e segredo de assinatura do token |
+    | `TELEGRAM_BOT_TOKEN` | *(Opcional)* Token do bot Telegram para telemetria de sessões |
+    | `TELEGRAM_CHAT_ID` | *(Opcional)* ID do chat/grupo destino no Telegram |
 
 3. *(Opcional)* Configure o banco:
     - Execute `supabase/schema.sql` no **SQL Editor** do Supabase.

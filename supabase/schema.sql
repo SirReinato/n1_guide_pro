@@ -62,5 +62,20 @@ CREATE POLICY "Insert via service - passos"     ON passos     FOR INSERT WITH CH
 CREATE POLICY "Upsert via service - categorias" ON categorias FOR UPDATE USING (true);
 
 -- ============================================================
+-- Telemetria de Sessões (Telegram)
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS telemetria_sessoes (
+    session_id TEXT PRIMARY KEY,
+    telegram_message_id BIGINT,
+    payload JSONB NOT NULL DEFAULT '{}'::jsonb,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Habilita RLS sem políticas públicas (acesso exclusivo via SUPABASE_SERVICE_ROLE_KEY)
+ALTER TABLE telemetria_sessoes ENABLE ROW LEVEL SECURITY;
+
+-- ============================================================
 -- PRONTO! Agora execute: npm run migrar
 -- ============================================================
