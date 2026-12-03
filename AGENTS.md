@@ -192,8 +192,10 @@ No Next.js, apenas variáveis com o prefixo `NEXT_PUBLIC_` são expostas ao clie
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server-only** | Chave administrativa do Supabase (escrita, telemetria e moderação `/admin`) | `sua_secret_key_para_admin` | 
 | `GEMINI_API_KEY` | **Server-only** | Chave da Google Gemini API usada em `pages/api/ia/diagnostico.js` | `sua_gemini_api_key_aqui` | 
 | `ADMIN_PASSWORD` | **Server-only** | Senha do painel `/admin` e segredo HMAC-SHA256 da sessão | `sua_senha_forte_aqui` | 
+| `TELEGRAM_BOT_TOKEN` | **Server-only** | Token do bot criado no `@BotFather` para telemetria de sessões | `seu_token_do_botfather_aqui` | 
+| `TELEGRAM_CHAT_ID` | **Server-only** | ID do chat/grupo destino das notificações no Telegram | `seu_chat_id_aqui` | 
 
-> ⚠️ **Princípio de Zero Segredos no Client-Side:** Variáveis prefixadas com `NEXT_PUBLIC_` são expostas publicamente no bundle JS final do navegador. **NUNCA** adicione `NEXT_PUBLIC_` em `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `ADMIN_PASSWORD` ou qualquer outra credencial privada.
+> ⚠️ **Princípio de Zero Segredos no Client-Side:** Variáveis prefixadas com `NEXT_PUBLIC_` são expostas publicamente no bundle JS final do navegador. **NUNCA** adicione `NEXT_PUBLIC_` em `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `ADMIN_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` ou qualquer outra credencial privada.
 
 ---
 
@@ -227,14 +229,15 @@ n1_guide_pro/
 │       ├── ia/
 │       │   └── diagnostico.js     # Integração com Google Gemini API
 │       ├── telemetria/
-│       │   └── busca.js           # Registra buscas sem resultado correspondente
+│       │   ├── busca.js           # Registra buscas sem resultado correspondente
+│       │   └── sessao.js          # Recebe eventos de sessão e atualiza notificação no Telegram
 │       └── admin/
 │           ├── login.js           # Autenticação HMAC-SHA256 do painel admin
 │           └── manuais.js         # CRUD e moderação de manuais (autenticado)
 ├── src/
 │   ├── components/
 │   │   ├── layout/                # WikiLayout.jsx, Sidebar.jsx, ContentArea.jsx
-│   │   ├── patterns/              # Header, Banner, ComoFunciona, Footer, ModalBuscar, AssistenteIA, AvisoNovidadeIA
+│   │   ├── patterns/              # Header, Banner, ComoFunciona, Footer, ModalBuscar, AssistenteIA, AvisoNovidadeIA, CartaoContribuicao
 │   │   ├── RichText/              # RichText.jsx, Box.jsx, CopyButton.jsx, detectors.js, inlineParser.js, boxes/*
 │   │   ├── CardManuais/           # Card de resumo de manual
 │   │   ├── LetreiroHeader/        # Letreiro informativo no cabeçalho
@@ -246,8 +249,10 @@ n1_guide_pro/
 │   │   └── instalacao.json        # Fallback offline local dos manuais
 │   ├── lib/
 │   │   ├── adminAuth.js           # Assinatura e verificação HMAC-SHA256 em tempo constante
+│   │   ├── clientTelemetry.js     # Sessão client-side (30 min) e fila fetch keepalive
 │   │   ├── supabase.js            # Cliente público Supabase (anon key)
-│   │   └── supabaseAdmin.js       # Cliente administrativo Supabase (service role - server-only)
+│   │   ├── supabaseAdmin.js       # Cliente administrativo Supabase (service role - server-only)
+│   │   └── telegramTelemetry.js   # Consolidação de sessão e envio/edição na Telegram Bot API
 │   ├── screens/
 │   │   ├── HomeScreen/            # Tela principal (Banner + ComoFunciona)
 │   │   └── PostScreen/            # Tela de leitura de manual passo a passo
@@ -313,6 +318,7 @@ pages/_document.js (SSR styled-components + fontes)
                                 │    └─ "/posts/[id]" -> PostScreen (SSG + ISR 60s)
                                 ├─ Footer
                                 ├─ AvisoNovidadeIA (dynamic, ssr: false)
+                                ├─ CartaoContribuicao (dynamic, ssr: false)
                                 ├─ AssistenteIA (dynamic, ssr: false)
                                 └─ Analytics + SpeedInsights
 ```
@@ -334,6 +340,7 @@ pages/_document.js (SSR styled-components + fontes)
 | `categorias` | Categorias da árvore de navegação na Sidebar | Supabase (`categorias`) / `instalacao.json` / `instalacoesService.js` | 
 | `manuais` | Metadados dos manuais (título, descrição, categoria, visualizações, votos, status de moderação) | Supabase (`manuais`) / `instalacao.json` / `pages/posts/[id].js` / `/api/manuais` / `/api/admin/manuais` | 
 | `passos` | Passos ordenados de cada manual (texto `RichText`, imagem opcional) | Supabase (`passos`) / `instalacao.json` / `PostScreen` | 
+| `telemetria_sessoes` | Sessões de navegação (`session_id`, `telegram_message_id`, `payload` JSONB, RLS restrito) | Supabase (`telemetria_sessoes`) / `src/lib/telegramTelemetry.js` | 
 | `BuscaContext` | Estado global da busca rápida (`Ctrl + K` / `/`), termo buscado e resultados | React Context (`src/context/BuscaContext.js`) | 
 | `MenuContext` | Estado de abertura/recolhimento da `Sidebar` e drawer mobile | React Context (`src/context/MenuContext.js`) | 
 | `adminAuth` | Token de sessão do `/admin` assinado com HMAC-SHA256 (expiração 7 dias) | `src/lib/adminAuth.js` / `pages/api/admin/*` | 
@@ -565,3 +572,4 @@ Antes de considerar qualquer tarefa ou resposta como concluída, o agente DEVE v
 | 2026-11-04 | Agente IA | Adição da **Regra Obrigatória 3** (Decomposição em issues com Linear MCP / modo copiável), **Seção 10** (Playwright Inteligente) e **Seção 11** (Segurança SAST / Semgrep / npm audit). | 
 | 2026-11-07 | Agente IA | Adição das **Regras Obrigatórias 4, 5 e 6** (`00-anything/`, anti-alucinação, `graphify`), sufixo `Stl` obrigatório, ponteiros multi-IA e orquestração unificada via `npm run dev`. | 
 | 2026-12-03 | Agente IA | Adaptação completa do `AGENTS.md` para o projeto **N1 GuidePro (`n1_guide_pro`)**: stack Next.js 14 (Pages Router, SSG/ISR, API Routes), React 18, styled-components 6, Supabase + fallback `instalacao.json`, Google Gemini API, variáveis `NEXT_PUBLIC_*` / server-only, arquitetura real (`WikiLayout`, `/admin`, `RichText`), dados reais do Playwright na máquina e preservação integral de todas as regras obrigatórias. | 
+| 2026-12-03 | Agente IA | Implementação da telemetria consolidada por sessão no Telegram (`src/lib/telegramTelemetry.js`, `src/lib/clientTelemetry.js`, `pages/api/telemetria/sessao.js`), tabela `telemetria_sessoes` (RLS), pop-up `CartaoContribuicao`, variáveis `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` e instrumentação em `_app.js`, `HomeScreen`, `PostScreen`, `ModalBuscar` e `AssistenteIA`. | 

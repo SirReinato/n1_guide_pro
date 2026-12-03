@@ -3,6 +3,7 @@ import styled, { keyframes } from "styled-components";
 import { MessageCircle, X, Send, Loader, CheckCircle, AlertCircle, FileText, ArrowLeft, Zap, HelpCircle, Copy, Check } from "react-feather";
 import { theme } from "../../../theme/theme";
 import Link from "next/link";
+import { enviarEventoTelemetria } from "../../../lib/clientTelemetry";
 
 const ESTADOS = {
     FECHADO: "fechado",
@@ -125,6 +126,7 @@ export default function AssistenteIA() {
         setProblemaOriginal(problema.trim());
         setEstado(ESTADOS.CARREGANDO);
         setErro(null);
+        enviarEventoTelemetria("ai_prompt", { prompt: problema.trim().slice(0, 100) });
 
         try {
             const res = await fetch("/api/ia/diagnostico", {
@@ -155,6 +157,7 @@ export default function AssistenteIA() {
 
         setEstado(ESTADOS.CARREGANDO);
         setErro(null);
+        enviarEventoTelemetria("ai_prompt", { prompt: texto.slice(0, 100) });
 
         try {
             const res = await fetch("/api/ia/diagnostico", {

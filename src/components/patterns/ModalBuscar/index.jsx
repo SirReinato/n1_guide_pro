@@ -4,6 +4,7 @@ import { useBusca } from "../../../context/BuscaContext";
 import CardManuais from "../../CardManuais";
 import { ParagrafosStl, theme } from "../../../theme/theme";
 import { Search, X } from "react-feather";
+import { enviarEventoTelemetria } from "../../../lib/clientTelemetry";
 
 export default function ModalBuscar() {
     const {
@@ -48,6 +49,7 @@ export default function ModalBuscar() {
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ termo }),
                 }).catch(() => {});
+                enviarEventoTelemetria("zero_search", { termo });
             }, 1500);
             return () => clearTimeout(timer);
         }
