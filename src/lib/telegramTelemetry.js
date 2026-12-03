@@ -370,3 +370,113 @@ export async function registrarEventoTelegram({ sessionId, eventType, data = {},
         return { ok: true, degraded: true };
     }
 }
+
+function obterDataAtualSaoPaulo() {
+    return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Sao_Paulo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+    }).format(new Date());
+}
+
+/**
+ * Consolida as sessões do dia (fuso America/Sao_Paulo) e envia o relatório diário no Telegram.
+ */
+export async function enviarResumoDiarioTelegram(dataOpcional) {
+    if (!process.env.TELEGRAM_BOT_TOKEN || !process.env.TELEGRAM_CHAT_ID) {
+        return { ok: true, skipped: true };
+    }
+
+    const canUseSupabase = Boolean(adminClient && process.env.SUPABASE_SERVICE_ROLE_KEY);
+    if (!canUseSupabase) {
+        return { ok: false, error: "Supabase service role não configurada" };
+    }
+
+    const dataRef =
+        typeof dataOpcional === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dataOpcional.trim())
+            ? dataOpcional.trim()
+            : obterDataAtualSaoPaulo();
+
+    const inicioIso = new Date(`${dataRef}T00:00:00.000-03:00`).toISOString();
+    const fimIso = new Date(`${dataRef}T23:59:59.999-03:00`).toISOString();
+    const [ano, mes, dia] = dataRef.split("-");
+    const dataFormatada = `${dia}/${mes}/${ano}`;
+
+    const { data: sessoes, error } = await adminClient
+        .from("telemetria_sessoes")
+        .select("payload")
+        .gte("created_at", inicioIso)
+        .lte("created_at", fimIso);
+
+    if (error) {
+        return { ok: false, error: error.message };
+    }
+
+    const lista = Array.isArray(sessoes) ? sessoes : [];
+    const totalAcessos = lista.length;
+
+    let totalCopias = 0;
+    let totalPos = 0;
+    let totalNeg = 0;
+    let totalIa = 0;
+    let totalBuscasZero = 0;
+    let totalFeedbacks = 0;
+    const contagemArtigos = new Map();
+
+    for (const row of lista) {
+        const p = row?.payload || {};
+        totalCopias += Number(p.ticketCopies) || 0;
+        totalPos += Number(p.votes?.positivo) || 0;
+        totalNeg += Number(p.votes?.negativo) || 0;
+        totalIa += Array.isArray(p.aiPrompts) ? p.aiPrompts.length : 0;
+        totalBuscasZero += Array.isArray(p.zeroSearches) ? p.zeroSearches.length : 0;
+        totalFeedbacks += Array.isArray(p.feedbacks) ? p.feedbacks.length : 0;
+
+        if (Array.isArray(p.articles)) {
+            for (const art of p.articles) {
+                const titulo = String(art?.title || `Manual #${art?.id || "?"}`);
+                contagemArtigos.set(titulo, (contagemArtigos.get(titulo) || 0) + 1);
+            }
+        }
+    }
+
+    const linhas = [
+        `<b>📅 Resumo Diário N1 GuidePro (${dataFormatada})</b>`,
+        `👥 <b>Total de acessos (sessões):</b> ${totalAcessos}`,
+    ];
+
+    if (totalAcessos > 0) {
+        linhas.push(`📋 <b>Cópias p/ chamado:</b> ${totalCopias} | <b>👍</b> ${totalPos} <b>👎</b> ${totalNeg}`);
+        linhas.push(`🤖 <b>Consultas à IA:</b> ${totalIa} | <b>🔍 Buscas s/ resultado:</b> ${totalBuscasZero}`);
+
+        if (totalFeedbacks > 0) {
+            linhas.push(`💬 <b>Contribuições enviadas:</b> ${totalFeedbacks}`);
+        }
+
+        const topArtigos = Array.from(contagemArtigos.entries())
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5);
+
+        if (topArtigos.length > 0) {
+            linhas.push("");
+            linhas.push("<b>📖 Artigos mais acessados:</b>");
+            for (const [titulo, qtd] of topArtigos) {
+                linhas.push(`• ${escaparHtml(titulo)} (${qtd}x)`);
+            }
+        }
+    }
+
+    const html = linhas.join("\n");
+    const rendered =
+        html.length <= MAX_MESSAGE_LENGTH
+            ? { text: html, parseMode: "HTML" }
+            : { text: html.replace(/<[^>]+>/g, "").slice(0, MAX_MESSAGE_LENGTH - 3) + "...", parseMode: null };
+
+    const envio = await enviarNovaMensagem(process.env.TELEGRAM_CHAT_ID, rendered);
+    return {
+        ok: envio.ok,
+        data: dataRef,
+        totalAcessos,
+    };
+}

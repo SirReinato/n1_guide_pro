@@ -1,0 +1,8 @@
+{
+    "crons": [
+        {
+            "path": "/api/telemetria/resumo-diario",
+            "schedule": "55 2 * * *"
+        }
+    ]
+}

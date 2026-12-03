@@ -143,6 +143,7 @@ n1_guide_pro/
     | `ADMIN_PASSWORD` | Senha do painel `/admin` e segredo de assinatura do token |
     | `TELEGRAM_BOT_TOKEN` | *(Opcional)* Token do bot Telegram para telemetria de sessões |
     | `TELEGRAM_CHAT_ID` | *(Opcional)* ID do chat/grupo destino no Telegram |
+    | `CRON_SECRET` | *(Opcional)* Segredo Bearer para o cron diário `/api/telemetria/resumo-diario` (23:55 BRT) |
 
 3. *(Opcional)* Configure o banco:
     - Execute `supabase/schema.sql` no **SQL Editor** do Supabase.

@@ -194,8 +194,9 @@ No Next.js, apenas variáveis com o prefixo `NEXT_PUBLIC_` são expostas ao clie
 | `ADMIN_PASSWORD` | **Server-only** | Senha do painel `/admin` e segredo HMAC-SHA256 da sessão | `sua_senha_forte_aqui` | 
 | `TELEGRAM_BOT_TOKEN` | **Server-only** | Token do bot criado no `@BotFather` para telemetria de sessões | `seu_token_do_botfather_aqui` | 
 | `TELEGRAM_CHAT_ID` | **Server-only** | ID do chat/grupo destino das notificações no Telegram | `seu_chat_id_aqui` | 
+| `CRON_SECRET` | **Server-only** | Segredo Bearer enviado pelo Vercel Cron para `/api/telemetria/resumo-diario` | `segredo_para_cron_vercel` | 
 
-> ⚠️ **Princípio de Zero Segredos no Client-Side:** Variáveis prefixadas com `NEXT_PUBLIC_` são expostas publicamente no bundle JS final do navegador. **NUNCA** adicione `NEXT_PUBLIC_` em `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `ADMIN_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` ou qualquer outra credencial privada.
+> ⚠️ **Princípio de Zero Segredos no Client-Side:** Variáveis prefixadas com `NEXT_PUBLIC_` são expostas publicamente no bundle JS final do navegador. **NUNCA** adicione `NEXT_PUBLIC_` em `SUPABASE_SERVICE_ROLE_KEY`, `GEMINI_API_KEY`, `ADMIN_PASSWORD`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CRON_SECRET` ou qualquer outra credencial privada.
 
 ---
 
@@ -211,6 +212,7 @@ n1_guide_pro/
 ├── README.MD                      # Apresentação do projeto e instruções de uso humano
 ├── package.json                   # Dependências, scripts e metadados
 ├── next.config.js                 # Configuração do Next.js (compiler.styledComponents: true)
+├── vercel.json                    # Cron diário da Vercel (23:55 BRT -> /api/telemetria/resumo-diario)
 ├── playwright.config.js           # Configuração do Playwright (baseURL: http://localhost:3000)
 ├── .gitignore                     # Ignorados (node_modules/, .env, .env.local, .next/, out/, graphify-out/)
 ├── .env.local.example             # Template público de variáveis de ambiente
@@ -230,6 +232,7 @@ n1_guide_pro/
 │       │   └── diagnostico.js     # Integração com Google Gemini API
 │       ├── telemetria/
 │       │   ├── busca.js           # Registra buscas sem resultado correspondente
+│       │   ├── resumo-diario.js   # Cron diário (23:55 BRT) que envia total de acessos no Telegram
 │       │   └── sessao.js          # Recebe eventos de sessão e atualiza notificação no Telegram
 │       └── admin/
 │           ├── login.js           # Autenticação HMAC-SHA256 do painel admin
@@ -573,3 +576,4 @@ Antes de considerar qualquer tarefa ou resposta como concluída, o agente DEVE v
 | 2026-11-07 | Agente IA | Adição das **Regras Obrigatórias 4, 5 e 6** (`00-anything/`, anti-alucinação, `graphify`), sufixo `Stl` obrigatório, ponteiros multi-IA e orquestração unificada via `npm run dev`. | 
 | 2026-12-03 | Agente IA | Adaptação completa do `AGENTS.md` para o projeto **N1 GuidePro (`n1_guide_pro`)**: stack Next.js 14 (Pages Router, SSG/ISR, API Routes), React 18, styled-components 6, Supabase + fallback `instalacao.json`, Google Gemini API, variáveis `NEXT_PUBLIC_*` / server-only, arquitetura real (`WikiLayout`, `/admin`, `RichText`), dados reais do Playwright na máquina e preservação integral de todas as regras obrigatórias. | 
 | 2026-12-03 | Agente IA | Implementação da telemetria consolidada por sessão no Telegram (`src/lib/telegramTelemetry.js`, `src/lib/clientTelemetry.js`, `pages/api/telemetria/sessao.js`), tabela `telemetria_sessoes` (RLS), pop-up `CartaoContribuicao`, variáveis `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` e instrumentação em `_app.js`, `HomeScreen`, `PostScreen`, `ModalBuscar` e `AssistenteIA`. | 
+| 2026-12-03 | Agente IA | Adição do relatório diário automático no Telegram (`vercel.json` cron às 23:55 BRT, `pages/api/telemetria/resumo-diario.js`, `enviarResumoDiarioTelegram` em `src/lib/telegramTelemetry.js` e variável `CRON_SECRET`). | 
