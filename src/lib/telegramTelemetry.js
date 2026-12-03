@@ -160,10 +160,13 @@ function renderizarMensagemHtml(payload, { isFallback = false, eventType = "" } 
 
     const linhas = [
         isFallback
-            ? "<b>📊 Sessão N1 GuidePro</b> <i>[Modo direto sem persistência]</i>"
-            : "<b>📊 Sessão N1 GuidePro</b>",
-        `🕒 <b>Início:</b> ${inicio} | <b>Última atividade:</b> ${ultima}`,
-        `💻 <b>Dispositivo:</b> ${device} | <b>Origem:</b> ${referrer}`,
+            ? "📊 <b>Sessão — N1 GuidePro</b> <i>[Modo direto]</i>"
+            : "📊 <b>Sessão — N1 GuidePro</b>",
+        "",
+        `🕒 <b>Início:</b> ${inicio}`,
+        `🔄 <b>Última atividade:</b> ${ultima}`,
+        `💻 <b>Dispositivo:</b> ${device}`,
+        `🌐 <b>Origem:</b> ${referrer}`,
     ];
 
     if (isFallback && eventType) {
@@ -171,49 +174,66 @@ function renderizarMensagemHtml(payload, { isFallback = false, eventType = "" } 
     }
 
     const artigos = (payload.articles || []).slice(-MAX_ARTICLES);
-    if (artigos.length > 0) {
-        linhas.push("");
-        linhas.push(`<b>📖 Artigos lidos (${payload.articles.length}):</b>`);
-        for (const art of artigos) {
-            linhas.push(`• ${escaparHtml(art.title || `Manual #${art.id}`)}`);
-        }
-    }
-
     const buscas = (payload.zeroSearches || []).slice(-MAX_SEARCHES);
-    if (buscas.length > 0) {
-        linhas.push("");
-        linhas.push("<b>🔍 Buscas sem resultado:</b>");
-        for (const b of buscas) {
-            linhas.push(`• ${escaparHtml(b)}`);
-        }
-    }
-
     const copias = Number(payload.ticketCopies) || 0;
     const pos = Number(payload.votes?.positivo) || 0;
     const neg = Number(payload.votes?.negativo) || 0;
-    if (copias > 0 || pos > 0 || neg > 0) {
+    const prompts = (payload.aiPrompts || []).slice(-MAX_PROMPTS);
+    const feedbacks = (payload.feedbacks || []).slice(-MAX_FEEDBACKS);
+
+    const temDetalhes =
+        artigos.length > 0 ||
+        buscas.length > 0 ||
+        copias > 0 ||
+        pos > 0 ||
+        neg > 0 ||
+        prompts.length > 0 ||
+        feedbacks.length > 0;
+
+    if (temDetalhes) {
         linhas.push("");
-        linhas.push(`<b>📋 Copiado p/ chamado:</b> ${copias}x | <b>👍</b> ${pos} <b>👎</b> ${neg}`);
+        linhas.push("────────────────────");
     }
 
-    const prompts = (payload.aiPrompts || []).slice(-MAX_PROMPTS);
-    if (prompts.length > 0) {
+    if (artigos.length > 0) {
         linhas.push("");
-        linhas.push("<b>🤖 Consultas à IA:</b>");
-        for (const p of prompts) {
-            linhas.push(`• "${escaparHtml(p)}"`);
+        linhas.push(`📖 <b>Artigos lidos (${payload.articles.length}):</b>`);
+        for (const art of artigos) {
+            linhas.push(`  • ${escaparHtml(art.title || `Manual #${art.id}`)}`);
         }
     }
 
-    const feedbacks = (payload.feedbacks || []).slice(-MAX_FEEDBACKS);
+    if (buscas.length > 0) {
+        linhas.push("");
+        linhas.push("🔍 <b>Buscas sem resultado:</b>");
+        for (const b of buscas) {
+            linhas.push(`  • ${escaparHtml(b)}`);
+        }
+    }
+
+    if (copias > 0 || pos > 0 || neg > 0) {
+        linhas.push("");
+        linhas.push(`📋 <b>Copiado p/ chamado:</b> ${copias}x`);
+        linhas.push(`👍 <b>Votos:</b> ${pos} positivo(s) | ${neg} negativo(s)`);
+    }
+
+    if (prompts.length > 0) {
+        linhas.push("");
+        linhas.push("🤖 <b>Consultas à IA:</b>");
+        for (const p of prompts) {
+            linhas.push(`  • "${escaparHtml(p)}"`);
+        }
+    }
+
     if (feedbacks.length > 0) {
         linhas.push("");
-        linhas.push("<b>💬 Cartão de Contribuição:</b>");
+        linhas.push("💬 <b>Cartão de Contribuição:</b>");
         for (const fb of feedbacks) {
             const nome = escaparHtml(fb.nome || "Anônimo");
             const origem = escaparHtml(fb.origem || "Não informado");
             const msg = escaparHtml(fb.mensagem || "-");
-            linhas.push(`• <b>${nome}</b> (${origem}): ${msg}`);
+            linhas.push(`  • <b>${nome}</b> (${origem}):`);
+            linhas.push(`    ${msg}`);
         }
     }
 
@@ -442,13 +462,21 @@ export async function enviarResumoDiarioTelegram(dataOpcional) {
     }
 
     const linhas = [
-        `<b>📅 Resumo Diário N1 GuidePro (${dataFormatada})</b>`,
+        "📅 <b>Resumo Diário — N1 GuidePro</b>",
+        `📆 <b>Data:</b> ${dataFormatada}`,
+        "",
+        "────────────────────",
+        "",
         `👥 <b>Total de acessos (sessões):</b> ${totalAcessos}`,
     ];
 
     if (totalAcessos > 0) {
-        linhas.push(`📋 <b>Cópias p/ chamado:</b> ${totalCopias} | <b>👍</b> ${totalPos} <b>👎</b> ${totalNeg}`);
-        linhas.push(`🤖 <b>Consultas à IA:</b> ${totalIa} | <b>🔍 Buscas s/ resultado:</b> ${totalBuscasZero}`);
+        linhas.push("");
+        linhas.push(`📋 <b>Cópias p/ chamado:</b> ${totalCopias}`);
+        linhas.push(`👍 <b>Votos positivos:</b> ${totalPos}`);
+        linhas.push(`👎 <b>Votos negativos:</b> ${totalNeg}`);
+        linhas.push(`🤖 <b>Consultas à IA:</b> ${totalIa}`);
+        linhas.push(`🔍 <b>Buscas sem resultado:</b> ${totalBuscasZero}`);
 
         if (totalFeedbacks > 0) {
             linhas.push(`💬 <b>Contribuições enviadas:</b> ${totalFeedbacks}`);
@@ -460,9 +488,11 @@ export async function enviarResumoDiarioTelegram(dataOpcional) {
 
         if (topArtigos.length > 0) {
             linhas.push("");
-            linhas.push("<b>📖 Artigos mais acessados:</b>");
+            linhas.push("────────────────────");
+            linhas.push("");
+            linhas.push("📖 <b>Artigos mais acessados:</b>");
             for (const [titulo, qtd] of topArtigos) {
-                linhas.push(`• ${escaparHtml(titulo)} (${qtd}x)`);
+                linhas.push(`  • ${escaparHtml(titulo)} (${qtd}x)`);
             }
         }
     }
