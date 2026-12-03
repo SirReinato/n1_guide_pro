@@ -1,11 +1,18 @@
+import { useEffect, useState } from "react";
 import styled from "styled-components";
 import { theme, TitulosSecundariosStl } from "../../../theme/theme";
 
 export default function Footer() {
+    const [anoAtual, setAnoAtual] = useState(2026);
+
+    useEffect(() => {
+        setAnoAtual(new Date().getFullYear());
+    }, []);
+
     return (
         <ConteinerFooterStl>
             <TitulosSecundariosStl className="ajustesTitlo">
-                Todos os direitos reservados © 2024 | By Renato França -
+                Todos os direitos reservados © {anoAtual} | By Renato França -
                 SirReinato
             </TitulosSecundariosStl>
         </ConteinerFooterStl>
