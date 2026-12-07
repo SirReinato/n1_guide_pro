@@ -11,6 +11,7 @@ O **N1 GuidePro** centraliza manuais práticos, fluxos de atendimento e procedim
 ### Principais recursos
 
 No celular, o letreiro de categorias acompanha a largura do cabeçalho durante a rolagem.
+Use **Buscar um manual** na página inicial para pesquisar ou toque em **Categorias** no cabeçalho para navegar pelos manuais.
 
 - **Layout estilo Wiki.js** — Header fixo, Sidebar em árvore (categorias → manuais) com contador, destaque do manual ativo, modo recolhido e drawer no mobile.
 - **Busca rápida global** — Atalhos `Ctrl + K` / `/`, botão **Buscar** no Header e no Banner; os resultados abrem em uma gaveta lateral (fecha com `Esc` ou clicando fora).

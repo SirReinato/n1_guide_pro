@@ -13,6 +13,10 @@ export default function ManuaisPesquisaForm() {
 
     return (
         <ConteinerManuaisPesquisaFormStl>
+            <BuscaMobileStl type="button" onClick={() => setModalAberto(true)}>
+                <Search size={19} aria-hidden="true" />
+                Buscar um manual
+            </BuscaMobileStl>
             <FormStl onSubmit={handleSubmit}>
                 <InputWrapperStl>
                     <Search size={19} />
@@ -64,6 +68,10 @@ const FormStl = styled.form`
         border-color: ${theme.colors.azulMaisClaro.claro};
         box-shadow: 0 0 0 3px rgba(108, 164, 197, 0.18);
     }
+
+    @media (max-width: 768px) {
+        display: none;
+    }
 `;
 
 const InputWrapperStl = styled.div`
@@ -104,5 +112,20 @@ const ButtonManuaisPesquisaFormStl = styled.button`
 
     &:hover {
         background: ${theme.colors.azul.claro};
+    }
+`;
+
+const BuscaMobileStl = styled(ButtonManuaisPesquisaFormStl)`
+    display: none;
+
+    @media (max-width: 768px) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 16px;
+        border-radius: 10px;
     }
 `;

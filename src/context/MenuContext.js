@@ -6,6 +6,7 @@ const MenuContext = createContext();
 export function MenuProvider({ children }) {
     const [categorias, setCategorias] = useState({});
     const [categoriaAtiva, setCategoriaAtiva] = useState(null);
+    const [categoriasAbertas, setCategoriasAbertas] = useState(false);
     const [carregando, setCarregando] = useState(true);
 
     useEffect(() => {
@@ -34,6 +35,8 @@ export function MenuProvider({ children }) {
                 categorias,
                 categoriaAtiva,
                 setCategoriaAtiva,
+                categoriasAbertas,
+                setCategoriasAbertas,
                 carregando,
             }}
         >

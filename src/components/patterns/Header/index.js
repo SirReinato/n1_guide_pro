@@ -3,10 +3,12 @@ import styled from "styled-components";
 import { theme } from "../../../theme/theme";
 import LetreiroHeader from "../../../components/LetreiroHeader";
 import { useBusca } from "../../../context/BuscaContext";
-import { Search } from "react-feather";
+import { useMenu } from "../../../context/MenuContext";
+import { Menu, Search } from "react-feather";
 
 export default function Header() {
     const { setModalAberto } = useBusca();
+    const { categoriasAbertas, setCategoriasAbertas } = useMenu();
 
     return (
         <HeaderWrapperStl>
@@ -26,6 +28,15 @@ export default function Header() {
                 </CenterAreaStl>
 
                 <RightAreaStl>
+                    <CategoriasStl
+                        type="button"
+                        aria-expanded={categoriasAbertas}
+                        aria-controls={categoriasAbertas ? "categorias-mobile" : undefined}
+                        onClick={() => setCategoriasAbertas(true)}
+                    >
+                        <Menu size={16} aria-hidden="true" />
+                        Categorias
+                    </CategoriasStl>
                     <BtnBuscaRapidaStl
                         type="button"
                         onClick={() => setModalAberto(true)}
@@ -175,4 +186,14 @@ const KbdStl = styled.kbd`
     background: rgba(8, 29, 53, 0.8);
     border: 1px solid rgba(108, 164, 197, 0.25);
     color: ${theme.colors.azulMaisClaro.claro};
+`;
+
+const CategoriasStl = styled(BtnBuscaRapidaStl)`
+    display: none;
+
+    @media (max-width: 768px) {
+        display: inline-flex;
+        min-height: 44px;
+        padding: 8px 12px;
+    }
 `;

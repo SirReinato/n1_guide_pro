@@ -5,7 +5,6 @@ import { useRouter } from "next/router";
 import styled from "styled-components";
 import { theme } from "../../theme/theme";
 import {
-    Menu,
     X,
     Folder,
     ChevronRight,
@@ -16,10 +15,15 @@ import {
 } from "react-feather";
 
 export default function Sidebar({ colapsado, onToggleColapsado }) {
-    const { categorias, categoriaAtiva, setCategoriaAtiva, carregando } =
-        useMenu();
+    const {
+        categorias,
+        categoriaAtiva,
+        setCategoriaAtiva,
+        carregando,
+        categoriasAbertas,
+        setCategoriasAbertas,
+    } = useMenu();
     const router = useRouter();
-    const [aberto, setAberto] = useState(false);
     const [expandidas, setExpandidas] = useState({});
 
     const nomes = Object.keys(categorias || {});
@@ -59,7 +63,7 @@ export default function Sidebar({ colapsado, onToggleColapsado }) {
                         <HomeNavItemStl
                             $ativo={isHome && !activePostId}
                             $compacto={compacto}
-                            onClick={() => isDrawer && setAberto(false)}
+                            onClick={() => isDrawer && setCategoriasAbertas(false)}
                             title="Página Inicial"
                         >
                             <Home size={16} />
@@ -149,7 +153,7 @@ export default function Sidebar({ colapsado, onToggleColapsado }) {
                                                             title={item.nome}
                                                             onClick={() =>
                                                                 isDrawer &&
-                                                                setAberto(false)
+                                                                setCategoriasAbertas(false)
                                                             }
                                                         >
                                                             <FileText size={13} />
@@ -171,14 +175,6 @@ export default function Sidebar({ colapsado, onToggleColapsado }) {
 
     return (
         <>
-            {/* Botão hamburguer visível apenas em mobile */}
-            <BtnAbrirMobile
-                onClick={() => setAberto(true)}
-                aria-label="Abrir navegação"
-            >
-                <Menu size={20} />
-            </BtnAbrirMobile>
-
             {/* Sidebar sticky (desktop) no formato Wiki.js */}
             <SidebarStl $colapsado={colapsado}>
                 <SidebarHeaderStl $colapsado={colapsado}>
@@ -205,17 +201,17 @@ export default function Sidebar({ colapsado, onToggleColapsado }) {
             </SidebarStl>
 
             {/* Drawer mobile */}
-            {aberto && (
+            {categoriasAbertas && (
                 <>
-                    <OverlayStl onClick={() => setAberto(false)} />
-                    <DrawerStl>
+                    <OverlayStl onClick={() => setCategoriasAbertas(false)} />
+                    <DrawerStl id="categorias-mobile" aria-label="Categorias">
                         <DrawerHeaderStl>
                             <HeaderTitleStl>
                                 <Layers size={16} />
-                                <span>Navegação</span>
+                                <span>Categorias</span>
                             </HeaderTitleStl>
                             <BtnFechar
-                                onClick={() => setAberto(false)}
+                                onClick={() => setCategoriasAbertas(false)}
                                 aria-label="Fechar menu"
                             >
                                 <X size={18} />
@@ -555,35 +551,16 @@ const VazioStl = styled.div`
     text-align: ${(props) => (props.$compacto ? "center" : "left")};
 `;
 
-/* Hamburguer mobile (fixed) */
-const BtnAbrirMobile = styled.button`
-    display: none;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    background: rgba(8, 29, 53, 0.9);
-    color: ${theme.colors.clara.claro};
-    border: 1px solid rgba(108, 164, 197, 0.25);
-    border-radius: 8px;
-    cursor: pointer;
-    z-index: 35;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-
-    @media (max-width: 768px) {
-        display: flex;
-        position: fixed;
-        top: 76px;
-        left: 12px;
-    }
-`;
-
 const OverlayStl = styled.div`
     position: fixed;
     inset: 0;
     background: rgba(4, 12, 24, 0.6);
     z-index: 45;
     backdrop-filter: blur(3px);
+
+    @media (min-width: 769px) {
+        display: none;
+    }
 `;
 
 const DrawerStl = styled.aside`

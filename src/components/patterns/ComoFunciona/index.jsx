@@ -82,12 +82,33 @@ const CardsComoFuncionaStl = styled.ul`
     }
 `;
 
+const DicaBuscaDesktopStl = styled.span`
+    @media (max-width: 768px) {
+        display: none;
+    }
+`;
+
+const DicaBuscaMobileStl = styled.span`
+    @media (min-width: 769px) {
+        display: none;
+    }
+`;
+
 const comoFunciona = [
     {
         id: 1,
         nome: "Busque o problema",
         icon: "Search",
-        descricao: "Use a busca rápida (Ctrl + K) ou navegue pelas categorias ao lado",
+        descricao: (
+            <>
+                <DicaBuscaDesktopStl>
+                    Use a busca rápida (Ctrl + K) ou navegue pelas categorias ao lado
+                </DicaBuscaDesktopStl>
+                <DicaBuscaMobileStl>
+                    Toque em Buscar um manual ou abra Categorias
+                </DicaBuscaMobileStl>
+            </>
+        ),
     },
     {
         id: 2,
