@@ -14,7 +14,7 @@ export default function LetreiroHeader() {
 
     return (
         <LetreiroWrapper aria-label="Categorias disponíveis na base de conhecimento">
-            <LetreiroTrack>
+            <LetreiroTrackStl>
                 {itensLoop.map((nome, idx) => (
                     <ItemLetreiro key={`${nome}-${idx}`}>
                         {idx % itens.length === 0 && (
@@ -23,7 +23,7 @@ export default function LetreiroHeader() {
                         <Texto>{nome} •</Texto>
                     </ItemLetreiro>
                 ))}
-            </LetreiroTrack>
+            </LetreiroTrackStl>
         </LetreiroWrapper>
     );
 }
@@ -48,7 +48,7 @@ const LetreiroWrapper = styled.div`
     padding: 7px 16px;
 `;
 
-const LetreiroTrack = styled.div`
+const LetreiroTrackStl = styled.div`
     display: flex;
     align-items: center;
     width: max-content;
@@ -56,6 +56,10 @@ const LetreiroTrack = styled.div`
 
     &:hover {
         animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
     }
 `;
 

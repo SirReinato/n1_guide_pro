@@ -356,6 +356,8 @@ Em telas de até 480 px, a área do letreiro em `src/components/patterns/Header/
 
 Até 768 px, a home abre o modal de busca pelo botão **Buscar um manual**. O botão **Categorias** no cabeçalho aciona a gaveta da Sidebar pelo estado compartilhado em `MenuContext.js`. O primeiro cartão de **Como Funciona** apresenta os rótulos desses controles no celular.
 
+O rodapé público reserva espaço para o botão flutuante **Assistente IA** até 768 px. O letreiro de categorias permanece estático quando o navegador indica `prefers-reduced-motion: reduce`.
+
 1. **Layout público vs. Admin**: Todas as páginas públicas devem ser renderizadas dentro do `WikiLayout` (`Header`, `Sidebar`, `ContentArea` e `Footer`). A rota `/admin` possui layout isolado sem o chrome público.
 2. **Fallback offline obrigatório**: Caso o Supabase esteja indisponível ou sem credenciais configuradas, a leitura de manuais deve degradar graciosamente para `src/data/instalacao.json` via `instalacoesService.js`.
 3. **Moderação de conteúdo gerado por IA**: Manuais gerados pelo `AssistenteIA` (`/api/ia/diagnostico`) não são publicados diretamente sem passar pelo fluxo de moderação no painel `/admin`.
@@ -575,6 +577,7 @@ Antes de considerar qualquer tarefa ou resposta como concluída, o agente DEVE v
 
 | Data | Responsável | Alteração Realizada | 
 | ----- | ----- | ----- | 
+| 2026-12-07 | Agente IA | Espaço no rodapé móvel para o Assistente IA e respeito à preferência de movimento reduzido no letreiro. |
 | 2026-12-07 | Agente IA | Busca da home em um botão no mobile, acesso às categorias no cabeçalho e orientação para toque em Como Funciona. |
 | 2026-12-07 | Agente IA | Ajuste da largura do letreiro no cabeçalho móvel e verificação de regressão em `00-anything/02 - layout mobile 2026-12-07/verificar.cjs`. |
 | 2026-11-03 | Agente IA | Criação inicial do modelo base `AGENTS.md` para novos projetos (Vite + React + styled-components, regras mandatórias 1 e 2, estrutura de pastas, convenções e checklists). | 

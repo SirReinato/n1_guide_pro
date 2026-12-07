@@ -30,6 +30,11 @@ const ConteinerFooterStl = styled.footer`
     border-top: 1px solid rgba(108, 164, 197, 0.14);
     box-sizing: border-box;
 
+    @media (max-width: 768px) {
+        height: auto;
+        padding: 12px 24px 88px;
+    }
+
     .ajustesTitlo {
         color: ${theme.colors.azulMaisClaro.medio};
         font-size: 0.78rem;
