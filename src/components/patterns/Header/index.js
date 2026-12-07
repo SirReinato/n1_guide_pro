@@ -116,6 +116,11 @@ const CenterAreaStl = styled.div`
     align-items: center;
     padding: 0 16px;
     min-width: 0;
+
+    @media (max-width: 480px) {
+        align-self: stretch;
+        padding: 0;
+    }
 `;
 
 const RightAreaStl = styled.div`

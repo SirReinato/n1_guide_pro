@@ -352,6 +352,8 @@ pages/_document.js (SSR styled-components + fontes)
 
 ## 8. Regras de negócio
 
+Em telas de até 480 px, a área do letreiro em `src/components/patterns/Header/index.js` ocupa a largura disponível da coluna do cabeçalho. A trilha animada rola dentro dessa área.
+
 1. **Layout público vs. Admin**: Todas as páginas públicas devem ser renderizadas dentro do `WikiLayout` (`Header`, `Sidebar`, `ContentArea` e `Footer`). A rota `/admin` possui layout isolado sem o chrome público.
 2. **Fallback offline obrigatório**: Caso o Supabase esteja indisponível ou sem credenciais configuradas, a leitura de manuais deve degradar graciosamente para `src/data/instalacao.json` via `instalacoesService.js`.
 3. **Moderação de conteúdo gerado por IA**: Manuais gerados pelo `AssistenteIA` (`/api/ia/diagnostico`) não são publicados diretamente sem passar pelo fluxo de moderação no painel `/admin`.
@@ -571,6 +573,7 @@ Antes de considerar qualquer tarefa ou resposta como concluída, o agente DEVE v
 
 | Data | Responsável | Alteração Realizada | 
 | ----- | ----- | ----- | 
+| 2026-12-07 | Agente IA | Ajuste da largura do letreiro no cabeçalho móvel e verificação de regressão em `00-anything/02 - layout mobile 2026-12-07/verificar.cjs`. |
 | 2026-11-03 | Agente IA | Criação inicial do modelo base `AGENTS.md` para novos projetos (Vite + React + styled-components, regras mandatórias 1 e 2, estrutura de pastas, convenções e checklists). | 
 | 2026-11-04 | Agente IA | Adição da **Regra Obrigatória 3** (Decomposição em issues com Linear MCP / modo copiável), **Seção 10** (Playwright Inteligente) e **Seção 11** (Segurança SAST / Semgrep / npm audit). | 
 | 2026-11-07 | Agente IA | Adição das **Regras Obrigatórias 4, 5 e 6** (`00-anything/`, anti-alucinação, `graphify`), sufixo `Stl` obrigatório, ponteiros multi-IA e orquestração unificada via `npm run dev`. | 
