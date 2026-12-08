@@ -586,3 +586,7 @@ Antes de considerar qualquer tarefa ou resposta como concluída, o agente DEVE v
 | 2026-12-03 | Agente IA | Adaptação completa do `AGENTS.md` para o projeto **N1 GuidePro (`n1_guide_pro`)**: stack Next.js 14 (Pages Router, SSG/ISR, API Routes), React 18, styled-components 6, Supabase + fallback `instalacao.json`, Google Gemini API, variáveis `NEXT_PUBLIC_*` / server-only, arquitetura real (`WikiLayout`, `/admin`, `RichText`), dados reais do Playwright na máquina e preservação integral de todas as regras obrigatórias. | 
 | 2026-12-03 | Agente IA | Implementação da telemetria consolidada por sessão no Telegram (`src/lib/telegramTelemetry.js`, `src/lib/clientTelemetry.js`, `pages/api/telemetria/sessao.js`), tabela `telemetria_sessoes` (RLS), pop-up `CartaoContribuicao`, variáveis `TELEGRAM_BOT_TOKEN`/`TELEGRAM_CHAT_ID` e instrumentação em `_app.js`, `HomeScreen`, `PostScreen`, `ModalBuscar` e `AssistenteIA`. | 
 | 2026-12-03 | Agente IA | Adição do relatório diário automático no Telegram (`vercel.json` cron às 23:55 BRT, `pages/api/telemetria/resumo-diario.js`, `enviarResumoDiarioTelegram` em `src/lib/telegramTelemetry.js` e variável `CRON_SECRET`). | 
+
+### 2026-12-08 · Painel do E Pro
+
+A rota privada do painel usa `EPRO_READ_TOKEN` e retorna somente data, total diário e horário do último registro.
