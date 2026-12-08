@@ -590,3 +590,5 @@ Antes de considerar qualquer tarefa ou resposta como concluída, o agente DEVE v
 ### 2026-12-08 · Painel do E Pro
 
 A rota privada do painel usa `EPRO_READ_TOKEN` e retorna somente data, total diário e horário do último registro.
+
+Os detalhes do último acesso acompanham o total no painel privado. O N1 envia contagens de buscas, consultas à IA e contribuições.
