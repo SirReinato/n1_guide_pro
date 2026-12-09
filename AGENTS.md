@@ -577,6 +577,7 @@ Antes de considerar qualquer tarefa ou resposta como concluída, o agente DEVE v
 
 | Data | Responsável | Alteração Realizada | 
 | ----- | ----- | ----- | 
+| 2026-12-09 | Agente IA | Inclusão de 17 novos manuais N1 validados (IDs 58–74) em `src/data/instalacao.json` e sincronização com o Supabase nos escopos `OneDrive`, `Outlook`, `Vpn`, `Configurações`, `Criando-User` e `Instalacões`. |
 | 2026-12-07 | Agente IA | Espaço no rodapé móvel para o Assistente IA e respeito à preferência de movimento reduzido no letreiro. |
 | 2026-12-07 | Agente IA | Busca da home em um botão no mobile, acesso às categorias no cabeçalho e orientação para toque em Como Funciona. |
 | 2026-12-07 | Agente IA | Ajuste da largura do letreiro no cabeçalho móvel e verificação de regressão em `00-anything/02 - layout mobile 2026-12-07/verificar.cjs`. |
