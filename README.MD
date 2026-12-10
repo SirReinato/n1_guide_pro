@@ -220,3 +220,7 @@ Este projeto está sob a licença MIT.
 ---
 
 **Desenvolvido com 💻 e ☕ por [SirReinato](https://github.com/SirReinato).**
+
+## Acessos no painel E Pro
+
+A rota `GET /api/telemetria/painel` retorna data em Brasília, total de sessões e horário da mais recente. Configure o segredo `EPRO_READ_TOKEN` na Vercel. A rota consulta o Supabase no servidor e entrega apenas os campos agregados.
